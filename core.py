@@ -251,7 +251,7 @@ def build_rows(eg, ap_look, master_by_cid, issue_date, ar_set, en_map, keep_mice
             "نوع الوثيقة": "إشعار دائن" if s(r.get("documenttype")) == "C" else "فاتورة",
             "مرجع طلب الشراء": po or None,
             "مرجع أمر البيع": req or None,
-            "المرجع": s(r.get("References")) or None,
+            "المرجع": None,
             "الصفة": receiver,
             "الاسم": clean_name(r.get("rec_name"), keep_mice_keywords) or None,
             "رقم ت.ض - رقم قومى": tax_id,
@@ -314,3 +314,94 @@ def write_template(template_bytes, out_df):
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+# ---------------------------------------------------------------- refunds (credit notes)
+def _num(series):
+    return pd.to_numeric(series, errors="coerce")
+
+
+def journal_totals(jr):
+    """Per-invoice absolute totals from the Customer invoice journal report."""
+    j = jr.copy()
+    j["Invoice"] = j["Invoice"].astype(str).str.strip()
+    for c in ("Sales tax", "Invoice amount, currency"):
+        j[c] = pd.to_numeric(j[c], errors="coerce")
+    g = j.groupby("Invoice").agg(j_total=("Invoice amount, currency", "sum"), j_vat=("Sales tax", "sum"))
+    return g.abs().round(2).to_dict("index")
+
+
+def review_credit_notes(df, jr):
+    """Check every credit note against the journal and fix the ones whose lines are wrong.
+
+    Returns (new_df, review_df). Statuses:
+      Matched        total and VAT agree with the journal - lines untouched
+      Corrected      VAT agrees but the total does not (extra non-taxable lines from the
+                     system) - rebuilt from the journal total
+      VAT differs    total or VAT disagree in a way we do not auto-fix - left as is
+      Not in journal no journal row - cannot be verified, left as is
+    """
+    jt = journal_totals(jr) if jr is not None else {}
+    cn = df["نوع الوثيقة"] == "إشعار دائن"
+    out_parts, reviews = [], []
+    for k, g in df.groupby("مسلسل الفاتورة", sort=False):
+        if not cn[g.index].all():
+            out_parts.append(g)
+            continue
+        p, q = _num(g["السعر قبل الخصم"]).fillna(0), _num(g["الكمية"]).fillna(1)
+        r = _num(g["الضريبة 1 - النسبة"]).fillna(0)
+        line = p * q
+        vat = line * r / 100
+        cur = s(g["العملة"].iloc[0]) or "EGP"
+        tol_t, tol_v = (1.0, 0.5) if cur.upper() == "EGP" else (0.05, 0.05)
+        calc_total, calc_vat = round((line + vat).sum(), 2), round(vat.sum(), 2)
+        rec = {"invoice": k, "client": g["الاسم"].iloc[0], "currency": cur, "lines_before": len(g),
+               "system_total": calc_total, "system_vat": calc_vat, "journal_total": None,
+               "journal_vat": None, "difference": None, "status": "", "lines_after": len(g),
+               "final_total": calc_total, "note": ""}
+        j = jt.get(k)
+        if j is None:
+            rec.update(status="Not in journal", note="مش موجود في ملف الجورنال - مش متراجع")
+            out_parts.append(g)
+            reviews.append(rec)
+            continue
+        rec.update(journal_total=j["j_total"], journal_vat=j["j_vat"], difference=round(calc_total - j["j_total"], 2))
+        total_ok = abs(calc_total - j["j_total"]) <= tol_t
+        vat_ok = abs(calc_vat - j["j_vat"]) <= tol_v
+        if total_ok and vat_ok:
+            rec["status"] = "Matched"
+            out_parts.append(g)
+        elif vat_ok:
+            taxable, non = g[r > 0], g[r == 0]
+            taxed_total = float((line[r > 0] * (1 + r[r > 0] / 100)).sum())
+            new_non = round(j["j_total"] - taxed_total, 2)
+            if len(non) and new_non > 0:
+                rows = []
+                first = non.iloc[0].copy()
+                first["السعر قبل الخصم"], first["الكمية"] = new_non, 1
+                first["قيمة الخصم"] = first["فرق القيمة"] = None
+                rows.append(first)
+                if len(taxable):
+                    t2 = taxable.copy()
+                    t2["_amt"] = line[r > 0]
+                    for (_, _rate), tg in t2.groupby(["كود المنتج (EGS-GS1)", "الضريبة 1 - النسبة"], sort=False):
+                        row = tg.iloc[0].copy()
+                        row["السعر قبل الخصم"], row["الكمية"] = round(float(tg["_amt"].sum()), 2), 1
+                        row["قيمة الخصم"] = row["فرق القيمة"] = None
+                        rows.append(row.drop(labels=["_amt"], errors="ignore"))
+                fixed = pd.DataFrame(rows)[df.columns].reset_index(drop=True)
+                fixed.index = range(len(fixed))
+                out_parts.append(fixed)
+                rec.update(status="Corrected", lines_after=len(fixed), final_total=j["j_total"],
+                           note=f"كان فيه غلط في الحسبة: النظام حسب {calc_total:,.2f} والصح {j['j_total']:,.2f} "
+                                f"(فرق {calc_total - j['j_total']:,.2f}) - اتشال سطور زيادة غير خاضعة للضريبة")
+            else:
+                rec.update(status="VAT differs", note="الضريبة مطابقة والإجمالي لأ، ومقدرتش أصلحه تلقائيًا")
+                out_parts.append(g)
+        else:
+            rec.update(status="VAT differs",
+                       note=f"ضريبة النظام {calc_vat:,.2f} وضريبة الجورنال {j['j_vat']:,.2f} - راجعه يدويًا")
+            out_parts.append(g)
+        reviews.append(rec)
+    new_df = pd.concat(out_parts, ignore_index=True)[df.columns] if out_parts else df
+    return new_df, pd.DataFrame(reviews)
