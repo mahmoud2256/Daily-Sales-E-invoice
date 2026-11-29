@@ -285,19 +285,69 @@ def invoice_summary(df):
     return g.reset_index()
 
 
+BANK_COLS = ["اسم البنك", "رقم الحساب", "سويفت كود", "الايبان", "العنوان", "شروط الدفع"]
+DEFAULT_BANK = {"اسم البنك": "Attijariwafa bank", "رقم الحساب": "00010003165", "سويفت كود": "BCBIEGCX",
+                "الايبان": "EG260034000200000000010003165", "العنوان": "cairo", "شروط الدفع": ""}
+BANK_GROUP_LABEL = "بيانات البنك"
+
+
+def _hkey(v):
+    """Header key that ignores spaces, dashes, slashes and brackets (template versions differ)."""
+    return "".join(ch for ch in str(v) if ch.isalnum()).lower() if v is not None else ""
+
+
+def add_bank_columns(out_df, keywords, bank):
+    """Fill the bank columns on every line of the clients whose name matches one of `keywords`."""
+    kws = [k.strip() for k in keywords if k and k.strip()]
+    if not kws or out_df is None or not len(out_df):
+        return out_df, 0
+    pat = re.compile("|".join(r"\b" + re.escape(k) + r"\b" for k in kws), re.IGNORECASE)
+    mask = out_df["الاسم"].astype(str).apply(lambda n: bool(pat.search(n)))
+    if not mask.any():
+        return out_df, 0
+    d = out_df.copy()
+    for c in BANK_COLS:
+        d[c] = None
+        val = s(bank.get(c))
+        if val:
+            d.loc[mask, c] = val
+    return d, int(mask.sum())
+
+
 def write_template(template_bytes, out_df):
-    """Fill the 'Invoices' sheet of the ETA template (header row 2, data from row 3)."""
+    """Fill the 'Invoices' sheet of the ETA template (header row 2, data from row 3).
+    Extra bank columns (if present in out_df) are matched by header, or appended after the last column."""
+    import copy
     import io
     import openpyxl
     wb = openpyxl.load_workbook(io.BytesIO(template_bytes))
     ws = wb["Invoices"]
     if ws.max_row > 2:
         ws.delete_rows(3, ws.max_row - 2)
-    headers = [ws.cell(row=2, column=c).value for c in range(1, ws.max_column + 1)]
-    norm = {str(h).strip(): i for i, h in enumerate(headers, start=1) if h}
+    last_col = max((c for c in range(1, ws.max_column + 1) if ws.cell(row=2, column=c).value not in (None, "")), default=38)
+    norm = {_hkey(ws.cell(row=2, column=c).value): c for c in range(1, last_col + 1) if ws.cell(row=2, column=c).value}
+
+    bank_cols = [c for c in BANK_COLS if c in out_df.columns]
+    next_col = last_col + 1
+    for i, c in enumerate(bank_cols):
+        if _hkey(c) not in norm:
+            hdr = ws.cell(row=2, column=next_col, value=c)
+            src = ws.cell(row=2, column=last_col)
+            if src.has_style:
+                hdr.font, hdr.fill = copy.copy(src.font), copy.copy(src.fill)
+                hdr.border, hdr.alignment = copy.copy(src.border), copy.copy(src.alignment)
+            if i in (0, 2):
+                grp = ws.cell(row=1, column=next_col, value=BANK_GROUP_LABEL)
+                g_src = ws.cell(row=1, column=last_col)
+                if g_src.has_style:
+                    grp.font, grp.fill = copy.copy(g_src.font), copy.copy(g_src.fill)
+                    grp.border, grp.alignment = copy.copy(g_src.border), copy.copy(g_src.alignment)
+            norm[_hkey(c)] = next_col
+            next_col += 1
+
     for r_idx, row in out_df.reset_index(drop=True).iterrows():
-        for col in OUT_COLS:
-            ci = norm.get(col.strip())
+        for col in OUT_COLS + bank_cols:
+            ci = norm.get(_hkey(col))
             v = row[col]
             if not ci or v is None or (isinstance(v, float) and pd.isna(v)):
                 continue
@@ -305,7 +355,9 @@ def write_template(template_bytes, out_df):
                 cell = ws.cell(row=3 + r_idx, column=ci, value=pd.Timestamp(v).to_pydatetime())
                 cell.number_format = "yyyy\\-mm\\-dd;@"
             else:
-                ws.cell(row=3 + r_idx, column=ci, value=v)
+                cell = ws.cell(row=3 + r_idx, column=ci, value=v)
+                if col in BANK_COLS:
+                    cell.number_format = "@"
     for name in ws.tables:
         try:
             ws.tables[name].ref = f"A2:AC{len(out_df) + 2}"
