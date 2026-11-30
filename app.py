@@ -14,15 +14,16 @@ st.set_page_config(page_title="Daily Sales E-invoice", page_icon="🧾", layout=
 LANGS = {"English": "en", "عربي": "ar"}
 T = {
     "en": {
-        "title": "Daily Sales", "sub": "E-invoice · v22", "files": "FILES", "settings": "SETTINGS",
+        "title": "Daily Sales", "sub": "ETA portal report · v23", "files": "FILES", "settings": "SETTINGS",
         "f_eg": "EG sales (csv / xlsx)", "f_ap": "All Processed Transactions", "f_ms": "Masterdata",
-        "f_tp": "Empty template (xlsx)", "f_jr": "Customer invoice journal (recommended)",
+        "f_tp": "Empty template (xlsx)", "f_jr": "Invoice journal (recommended)",
         "date": "Invoice date (written on every row)", "mice": "Keep ' MICE' in the name for (comma separated)",
         "read": "Read files & list invoices", "lang": "Language", "theme": "Theme", "dark": "Dark", "light": "Light",
         "bank": "Bank details on invoices", "bank_on": "Add bank details to these clients' lines", "bank_cl": "Clients (comma separated)",
         "b_name": "Bank name", "b_acc": "Account no.", "b_swift": "SWIFT", "b_iban": "IBAN", "b_addr": "Bank address", "b_terms": "Payment terms",
         "b_note": "Bank details added to {n} lines.",
-        "intro": "Upload the files on the side, then press “Read files & list invoices”. Refunds are checked against the journal and the wrong ones are fixed.",
+        "steps": ["Upload files", "Refund check", "Choose invoices", "Download"],
+        "intro": "Upload the files above, then press “Read files & list invoices”. Refunds are checked against the journal and the wrong ones are fixed.",
         "s_loaded": "Invoices loaded", "s_match": "Matched with journal", "s_corr": "Corrected refunds", "s_review": "Needs review",
         "refund": "REFUND CHECK", "r_ok": "All refunds match the journal.",
         "r_corr": "{inv} — calculation error fixed: system {sys:,.2f}, correct {jt:,.2f} (difference {d:,.2f}). Lines {lb} → {la}.",
@@ -42,15 +43,16 @@ T = {
         "chk": {"OK": "OK", "diff": "Diff", "not in journal": "Not in journal"},
     },
     "ar": {
-        "title": "التقرير اليومي", "sub": "الفاتورة الإلكترونية · v22", "files": "الملفات", "settings": "الإعدادات",
+        "title": "التقرير اليومي", "sub": "تقرير بوابة الضرائب · v23", "files": "الملفات", "settings": "الإعدادات",
         "f_eg": "ملف المبيعات EG (csv / xlsx)", "f_ap": "ملف All Processed", "f_ms": "ملف Masterdata",
-        "f_tp": "القالب الفاضي (xlsx)", "f_jr": "دفتر يومية الفواتير Journal (موصى به)",
+        "f_tp": "القالب الفاضي (xlsx)", "f_jr": "دفتر الفواتير Journal (موصى به)",
         "date": "تاريخ الفاتورة (بيتكتب في كل الصفوف)", "mice": "أسماء تفضل بكلمة MICE (مفصولة بفاصلة)",
         "read": "قراءة الملفات وعرض الفواتير", "lang": "اللغة", "theme": "المظهر", "dark": "داكن", "light": "فاتح",
         "bank": "بيانات البنك على الفواتير", "bank_on": "إضافة بيانات البنك لسطور العملاء دول", "bank_cl": "العملاء (مفصولين بفاصلة)",
         "b_name": "اسم البنك", "b_acc": "رقم الحساب", "b_swift": "سويفت كود", "b_iban": "الايبان", "b_addr": "العنوان", "b_terms": "شروط الدفع",
         "b_note": "اتضافت بيانات البنك على {n} سطر.",
-        "intro": "ارفع الملفات من الجنب وبعدها اضغط «قراءة الملفات وعرض الفواتير». المرتجعات بتتراجع على الجورنال والغلط منها بيتصلح.",
+        "steps": ["رفع الملفات", "مراجعة المرتجعات", "اختيار الفواتير", "التحميل"],
+        "intro": "ارفع الملفات من فوق وبعدها اضغط «قراءة الملفات وعرض الفواتير». المرتجعات بتتراجع على الجورنال والغلط منها بيتصلح.",
         "s_loaded": "فواتير محمّلة", "s_match": "مطابقة للجورنال", "s_corr": "مرتجعات اتصلحت", "s_review": "محتاجة مراجعة",
         "refund": "مراجعة المرتجعات", "r_ok": "كل المرتجعات مطابقة للجورنال.",
         "r_corr": "{inv} — كان فيه غلط في الحسبة واتصلح: النظام حسب {sys:,.2f} والصح {jt:,.2f} (الفرق {d:,.2f}). السطور {lb} ← {la}.",
@@ -71,14 +73,14 @@ T = {
     },
 }
 PALETTES = {
-    "dark": dict(bg="#0E1024", panel="rgba(255,255,255,.07)", panel2="rgba(255,255,255,.05)", border="rgba(255,255,255,.13)",
-                 text="#EEF0FF", muted="#A5ACD6", acc="#6366F1", acc2="#818CF8", acc_t="#FFFFFF", ok="#6EE7B7",
-                 ok_bg="rgba(52,211,153,.18)", warn="#FCD34D", warn_bg="rgba(251,191,36,.18)", err="#FDA4AF",
-                 err_bg="rgba(251,113,133,.18)", flt="", o1="#4F46E5", o2="#7C3AED", o3="#D97706", oa=".5"),
-    "light": dict(bg="#F4F5FD", panel="#FFFFFF", panel2="#F8F8FE", border="#DDE0F5", text="#1B1D3A", muted="#6B6F99",
-                  acc="#4F46E5", acc2="#6366F1", acc_t="#FFFFFF", ok="#15803D", ok_bg="#DCFCE7", warn="#B45309",
-                  warn_bg="#FEF3C7", err="#BE123C", err_bg="#FFE4E6", flt="invert(1) hue-rotate(180deg)",
-                  o1="#818CF8", o2="#C4B5FD", o3="#FCD34D", oa=".35"),
+    "dark": dict(bg="#0B0B0C", panel="#171412", panel2="#100E0C", border="#2B2520", text="#F5F1EC", muted="#A39A90",
+                 acc="#F97316", acc2="#FB923C", acc_t="#1A0E05", ok="#4ADE80", ok_bg="#14301D", warn="#FBBF24",
+                 warn_bg="#3A2A0A", err="#F87171", err_bg="#3E1818", field="#0F0D0B", flt="",
+                 o1="#C2410C", o2="#7C2D12", oa=".35"),
+    "light": dict(bg="#FAF7F2", panel="#FFFFFF", panel2="#FDFBF8", border="#EADFD2", text="#1C1612", muted="#7B6C5E",
+                  acc="#EA580C", acc2="#F97316", acc_t="#FFFFFF", ok="#15803D", ok_bg="#DCFCE7", warn="#B45309",
+                  warn_bg="#FEF3C7", err="#B91C1C", err_bg="#FEE2E2", field="#FFFFFF", flt="invert(1) hue-rotate(180deg)",
+                  o1="#FDBA74", o2="#FED7AA", oa=".5"),
 }
 
 lang = LANGS.get(st.session_state.get("lang_sel", "English"), "en")
@@ -92,51 +94,76 @@ st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap');
 :root {{ --bg:{P['bg']}; --panel:{P['panel']}; --panel2:{P['panel2']}; --border:{P['border']}; --text:{P['text']}; --muted:{P['muted']};
-  --acc:{P['acc']}; --acc2:{P['acc2']}; --acc-t:{P['acc_t']}; --ok:{P['ok']}; --ok-bg:{P['ok_bg']}; --warn:{P['warn']}; --warn-bg:{P['warn_bg']};
-  --err:{P['err']}; --err-bg:{P['err_bg']}; }}
+  --acc:{P['acc']}; --acc2:{P['acc2']}; --acc-t:{P['acc_t']}; --ok:{P['ok']}; --ok-bg:{P['ok_bg']}; --warn:{P['warn']};
+  --warn-bg:{P['warn_bg']}; --err:{P['err']}; --err-bg:{P['err_bg']}; --field:{P['field']}; }}
 html, body, .stApp {{ background:var(--bg) !important; color:var(--text) !important;
   font-family:{"'Cairo'" if RTL else "'Inter'"}, system-ui, sans-serif !important; }}
 [data-testid="stAppViewContainer"], [data-testid="stMain"], header[data-testid="stHeader"] {{ background:transparent !important; }}
 section[data-testid="stSidebar"] {{ display:none; }}
-.block-container {{ max-width:1320px; padding-top:1.6rem; direction:{"rtl" if RTL else "ltr"}; text-align:{"right" if RTL else "left"}; }}
-.stApp [data-testid="stMarkdownContainer"] *, .stApp [data-testid="stWidgetLabel"] *, .stApp label *,
-.stApp [data-testid="stCaptionContainer"] *, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ color:var(--text); }}
-.stApp [data-testid="stCaptionContainer"] * {{ color:var(--muted); }}
-.panel {{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; backdrop-filter:blur(14px); }}
+.block-container {{ position:relative; z-index:2; max-width:1320px; padding-top:3.9rem; direction:{"rtl" if RTL else "ltr"}; text-align:{"right" if RTL else "left"}; }}
 .bgw {{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }}
-.orb {{ position:absolute; border-radius:50%; filter:blur(100px); opacity:{P['oa']}; }}
-.oA {{ width:540px; height:540px; background:{P['o1']}; right:-130px; top:-150px; animation:mA 26s ease-in-out infinite alternate; }}
-.oB {{ width:480px; height:480px; background:{P['o2']}; left:-110px; top:34%; opacity:.4; animation:mB 30s ease-in-out infinite alternate; }}
-.oC {{ width:400px; height:400px; background:{P['o3']}; left:42%; bottom:-170px; opacity:.2; animation:mA 34s ease-in-out infinite alternate; }}
-@keyframes mA {{ to {{ transform:translate(-210px,150px); }} }} @keyframes mB {{ to {{ transform:translate(240px,-120px); }} }}
+.orb {{ position:absolute; border-radius:50%; filter:blur(110px); opacity:{P['oa']}; }}
+.oA {{ width:520px; height:520px; background:{P['o1']}; right:-140px; top:-160px; animation:mA 26s ease-in-out infinite alternate; }}
+.oB {{ width:420px; height:420px; background:{P['o2']}; left:-120px; bottom:-140px; animation:mB 30s ease-in-out infinite alternate; }}
+@keyframes mA {{ to {{ transform:translate(-200px,140px); }} }} @keyframes mB {{ to {{ transform:translate(260px,-120px); }} }}
 @media (prefers-reduced-motion: reduce) {{ .orb {{ animation:none !important; }} }}
+/* ---- text colours (explicit, so nothing is ever white-on-white) ---- */
+.stApp [data-testid="stMarkdownContainer"] *, .stApp [data-testid="stWidgetLabel"] *, .stApp label *,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ color:var(--text); }}
+.stApp [data-testid="stCaptionContainer"] * {{ color:var(--muted); }}
+.stApp input, .stApp textarea {{ color:var(--text) !important; -webkit-text-fill-color:var(--text) !important; background:var(--field) !important; caret-color:var(--text); }}
+.stApp input::placeholder {{ color:var(--muted) !important; -webkit-text-fill-color:var(--muted) !important; }}
+div[data-baseweb="input"], div[data-baseweb="base-input"], div[data-baseweb="textarea"], div[data-baseweb="select"] > div {{
+  background:var(--field) !important; border-color:var(--border) !important; border-radius:9px !important; color:var(--text) !important; }}
+div[data-baseweb="input"] svg, .stDateInput svg {{ fill:var(--muted) !important; color:var(--muted) !important; }}
+div[data-baseweb="popover"] > div, div[data-baseweb="calendar"], ul[role="listbox"] {{ background:var(--panel) !important; color:var(--text) !important; }}
+div[data-baseweb="calendar"] * {{ color:var(--text) !important; }}
+[data-testid="stFileUploaderDropzone"] {{ background:var(--panel2) !important; border:1px dashed var(--border) !important; border-radius:12px !important; padding:10px !important; }}
+[data-testid="stFileUploaderDropzone"] *, [data-testid="stFileUploaderDropzoneInstructions"] * {{ color:var(--muted) !important; font-size:11px !important; }}
+[data-testid="stFileUploader"] section button {{ background:var(--panel) !important; border:1px solid var(--border) !important; border-radius:8px !important; }}
+[data-testid="stFileUploader"] section button * {{ color:var(--text) !important; }}
+[data-testid="stFileUploaderFile"] {{ background:var(--field) !important; border:1px solid var(--border); border-radius:9px; padding:4px 8px; }}
+[data-testid="stFileUploaderFile"] *, [data-testid="stFileUploaderFileName"] {{ color:var(--text) !important; background:transparent !important; }}
+[data-testid="stFileUploaderFile"] small, [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileData"] div:nth-child(2) {{ color:var(--muted) !important; }}
+[data-testid="stFileUploaderFile"] svg {{ color:var(--muted) !important; fill:var(--muted) !important; }}
+[data-testid="stFileChip"] {{ background:var(--field) !important; border:1px solid var(--border) !important; border-radius:9px !important; }}
+[data-testid="stFileChip"] * {{ color:var(--text) !important; background:transparent !important; }}
+[data-testid="stFileChip"] svg {{ fill:var(--muted) !important; color:var(--muted) !important; }}
+[data-testid="stFileChipName"] + div {{ color:var(--muted) !important; }}
+[data-testid="stFileUploader"] section [data-testid="stBaseButton-borderlessIcon"], [data-testid="stFileUploader"] section button[kind="borderlessIcon"] {{ background:transparent !important; border:0 !important; }}
+[data-testid="stDateInputField"], [data-testid="stDateInputField"] * {{ background:var(--field) !important; color:var(--text) !important; }}
+[data-testid="stDateInputField"] {{ border:1px solid var(--border) !important; border-radius:9px !important; }}
+[data-testid="stExpander"] {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; }}
+[data-testid="stExpander"] summary * {{ color:var(--text) !important; }}
+[data-baseweb="radio"][aria-checked="false"] > div:first-child {{ background-color:var(--field) !important; border:1.5px solid var(--muted) !important; }}
+.stCheckbox span, .stRadio label p {{ color:var(--text) !important; }}
+div.stButton > button, .stDownloadButton > button {{ background:linear-gradient(90deg,var(--acc2),var(--acc)) !important; border:0 !important; border-radius:10px !important; font-weight:800 !important; }}
+div.stButton > button *, .stDownloadButton > button * {{ color:var(--acc-t) !important; font-weight:800 !important; }}
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] {{ filter:{P['flt'] or 'none'}; border-radius:10px; }}
+hr {{ border-color:var(--border) !important; }}
+/* ---- components ---- */
+.panel {{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 18px; }}
 .lbl {{ font-size:11px; letter-spacing:.8px; color:var(--muted) !important; font-weight:700; margin-bottom:8px; }}
-.card .l {{ font-size:12px; color:var(--muted) !important; }}
-.card .v {{ font-size:32px; font-weight:800; line-height:1.15; margin-top:2px; }}
-.logo {{ display:flex; gap:12px; align-items:center; margin-bottom:14px; }}
-.logo .m {{ width:42px; height:42px; border-radius:10px; background:linear-gradient(135deg,var(--acc2),var(--acc)); color:var(--acc-t) !important; font-weight:800; display:flex; align-items:center; justify-content:center; }}
+.logo {{ display:flex; gap:14px; align-items:center; }}
+.logo .m {{ width:46px; height:46px; border-radius:12px; background:linear-gradient(135deg,var(--acc2),var(--acc)); color:var(--acc-t) !important; font-weight:800; display:flex; align-items:center; justify-content:center; }}
+.steps {{ display:flex; gap:10px; margin:12px 0 14px; }}
+.step {{ flex:1; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:10px 16px; font-size:13px; font-weight:700; display:flex; gap:10px; align-items:center; color:var(--muted) !important; }}
+.step.done {{ color:var(--text) !important; }} .step.done b {{ color:var(--ok) !important; }}
+.step.on {{ background:linear-gradient(90deg,var(--acc2),var(--acc)); border-color:var(--acc); color:var(--acc-t) !important; }}
+.step.on b {{ color:var(--acc-t) !important; }}
 .chip {{ font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px; display:inline-block; }}
 .ok {{ background:var(--ok-bg); color:var(--ok) !important; }} .warn {{ background:var(--warn-bg); color:var(--warn) !important; }} .err {{ background:var(--err-bg); color:var(--err) !important; }}
-.callout {{ border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:8px; border:1px solid var(--border); background:var(--panel2); }}
+.callout {{ border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:8px; background:var(--panel2); }}
 .callout.warn {{ background:var(--warn-bg); }} .callout.err {{ background:var(--err-bg); }} .callout.ok {{ background:var(--ok-bg); }}
-.callout .chip {{ margin-{"left" if RTL else "right"}:8px; background:rgba(127,127,127,.18); }}
+.callout .chip {{ margin-{"left" if RTL else "right"}:8px; background:rgba(127,127,127,.2); }}
+.srow {{ display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }}
+.srow:last-child {{ border-bottom:0; }} .srow span {{ color:var(--muted) !important; }}
+.card .l {{ font-size:12px; color:var(--muted) !important; }} .card .v {{ font-size:30px; font-weight:800; line-height:1.15; margin-top:2px; }}
 table.tbl {{ width:100%; border-collapse:collapse; font-size:13px; }}
 table.tbl th {{ color:var(--muted) !important; font-size:11px; text-align:{"right" if RTL else "left"}; padding:8px 10px; border-bottom:1px solid var(--border); }}
 table.tbl td {{ padding:8px 10px; border-bottom:1px solid var(--border); color:var(--text) !important; }}
-[data-testid="stFileUploaderDropzone"] {{ background:var(--panel2) !important; border:1px dashed var(--border) !important; border-radius:10px !important; }}
-[data-testid="stFileUploaderDropzone"] * {{ color:var(--muted) !important; }}
-[data-testid="stFileUploader"] button {{ background:var(--panel) !important; border:1px solid var(--border) !important; border-radius:8px !important; }}
-[data-testid="stFileUploader"] button * {{ color:var(--text) !important; }}
-.stTextInput input, .stDateInput input {{ background:var(--panel2) !important; color:var(--text) !important; border:1px solid var(--border) !important; border-radius:8px !important; }}
-div[data-baseweb="input"], div[data-baseweb="base-input"] {{ background:var(--panel2) !important; }}
-div.stButton > button, .stDownloadButton > button {{ background:linear-gradient(90deg,var(--acc2),var(--acc)) !important; border:0 !important; border-radius:10px !important; font-weight:800 !important; }}
-div.stButton > button *, .stDownloadButton > button * {{ color:var(--acc-t) !important; font-weight:800 !important; }}
-.stRadio [role="radiogroup"] {{ gap:6px; }}
-[data-testid="stExpander"] {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; }}
-[data-testid="stDataFrame"], [data-testid="stDataEditor"] {{ filter:{P['flt'] or 'none'}; border-radius:10px; }}
-hr {{ border-color:var(--border) !important; }}
 </style>
-<div class="bgw"><div class="orb oA"></div><div class="orb oB"></div><div class="orb oC"></div></div>
+<div class="bgw"><div class="orb oA"></div><div class="orb oB"></div></div>
 """, unsafe_allow_html=True)
 
 
@@ -160,41 +187,59 @@ def html_table(df, headers):
     return f'<div class="panel" style="padding:6px 8px;overflow-x:auto"><table class="tbl"><tr>{th}</tr>{body}</table></div>'
 
 
-# ====================================================================== layout
-left, right = st.columns([1, 2.7], gap="large")
+def steps_bar(active):
+    out = []
+    for i, name in enumerate(tx["steps"]):
+        cls = "on" if i == active else ("done" if i < active else "")
+        mark = "✓" if i < active else str(i + 1)
+        out.append(f'<div class="step {cls}"><b>{mark}</b>{esc(name)}</div>')
+    return '<div class="steps">' + "".join(out) + "</div>"
 
-with left:
-    st.markdown(f'<div class="logo"><div class="m">DS</div><div><div style="font-weight:800;font-size:17px">{esc(tx["title"])}</div>'
+
+# ====================================================================== header
+h1, h2, h3 = st.columns([2.4, 1, 1])
+with h1:
+    st.markdown(f'<div class="logo"><div class="m">DS</div><div><div style="font-size:24px;font-weight:800">{esc(tx["title"])}</div>'
                 f'<div style="font-size:12px;color:var(--muted)">{esc(tx["sub"])}</div></div></div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="lbl">{tx["files"]}</div>', unsafe_allow_html=True)
-    sales_file = st.file_uploader(tx["f_eg"], type=["xlsx", "xls", "csv"], key="f1")
-    all_proc_file = st.file_uploader(tx["f_ap"], type=["xlsx", "xls", "csv"], key="f2")
-    master_file = st.file_uploader(tx["f_ms"], type=["xlsx", "xls", "csv"], key="f3")
-    template_file = st.file_uploader(tx["f_tp"], type=["xlsx"], key="f4")
-    trans_file = st.file_uploader(tx["f_jr"], type=["xlsx", "xls", "csv"], key="f5")
-    st.markdown(f'<div class="lbl" style="margin-top:10px">{tx["settings"]}</div>', unsafe_allow_html=True)
-    inv_date = st.date_input(tx["date"], value=datetime.now().date())
-    keep_mice = st.text_input(tx["mice"], value="AMOUN")
-    with st.expander(tx["bank"]):
-        use_bank = st.checkbox(tx["bank_on"], value=True)
-        bank_clients = st.text_input(tx["bank_cl"], value="ALCON")
-        bank_vals = {
-            "اسم البنك": st.text_input(tx["b_name"], value=DEFAULT_BANK["اسم البنك"]),
-            "رقم الحساب": st.text_input(tx["b_acc"], value=DEFAULT_BANK["رقم الحساب"]),
-            "سويفت كود": st.text_input(tx["b_swift"], value=DEFAULT_BANK["سويفت كود"]),
-            "الايبان": st.text_input(tx["b_iban"], value=DEFAULT_BANK["الايبان"]),
-            "العنوان": st.text_input(tx["b_addr"], value=DEFAULT_BANK["العنوان"]),
-            "شروط الدفع": st.text_input(tx["b_terms"], value=DEFAULT_BANK["شروط الدفع"]),
-        }
-    prep_btn = st.button(tx["read"], use_container_width=True, type="primary")
-    st.markdown("---")
-    st.radio(tx["lang"], list(LANGS.keys()), key="lang_sel", horizontal=True)
-    st.radio(tx["theme"], ["dark", "light"], key="theme_sel", horizontal=True, format_func=lambda x: tx[x])
+with h2:
+    st.radio(tx["lang"], list(LANGS.keys()), key="lang_sel", horizontal=True, label_visibility="collapsed")
+with h3:
+    st.radio(tx["theme"], ["dark", "light"], key="theme_sel", horizontal=True, format_func=lambda x: tx[x],
+             label_visibility="collapsed")
+steps_slot = st.empty()
+
+# ====================================================================== files + settings
+fc = st.columns(5)
+sales_file = fc[0].file_uploader(tx["f_eg"], type=["xlsx", "xls", "csv"], key="f1")
+all_proc_file = fc[1].file_uploader(tx["f_ap"], type=["xlsx", "xls", "csv"], key="f2")
+master_file = fc[2].file_uploader(tx["f_ms"], type=["xlsx", "xls", "csv"], key="f3")
+template_file = fc[3].file_uploader(tx["f_tp"], type=["xlsx"], key="f4")
+trans_file = fc[4].file_uploader(tx["f_jr"], type=["xlsx", "xls", "csv"], key="f5")
+
+sc1, sc2, sc3 = st.columns([1, 1, 1.2], gap="medium")
+inv_date = sc1.date_input(tx["date"], value=datetime.now().date())
+keep_mice = sc2.text_input(tx["mice"], value="AMOUN")
+sc3.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+prep_btn = sc3.button(tx["read"], use_container_width=True, type="primary")
+
+with st.expander(tx["bank"]):
+    use_bank = st.checkbox(tx["bank_on"], value=True)
+    b0, b1, b2 = st.columns(3)
+    bank_clients = b0.text_input(tx["bank_cl"], value="ALCON")
+    bank_vals = {
+        "اسم البنك": b1.text_input(tx["b_name"], value=DEFAULT_BANK["اسم البنك"]),
+        "رقم الحساب": b2.text_input(tx["b_acc"], value=DEFAULT_BANK["رقم الحساب"]),
+    }
+    b3, b4, b5, b6 = st.columns(4)
+    bank_vals["سويفت كود"] = b3.text_input(tx["b_swift"], value=DEFAULT_BANK["سويفت كود"])
+    bank_vals["الايبان"] = b4.text_input(tx["b_iban"], value=DEFAULT_BANK["الايبان"])
+    bank_vals["العنوان"] = b5.text_input(tx["b_addr"], value=DEFAULT_BANK["العنوان"])
+    bank_vals["شروط الدفع"] = b6.text_input(tx["b_terms"], value=DEFAULT_BANK["شروط الدفع"])
 
 # ====================================================================== step 1
 if prep_btn:
     if not sales_file or not all_proc_file or not master_file or not template_file:
-        right.error(tx["e_files"])
+        st.error(tx["e_files"])
         st.stop()
     try:
         eg = read_any(sales_file)
@@ -202,14 +247,14 @@ if prep_btn:
         master = read_any(master_file)
         ar_set, en_map = read_countries(template_file)
     except Exception as e:  # noqa: BLE001
-        right.error(f"Could not read the files: {e}")
+        st.error(f"Could not read the files: {e}")
         st.stop()
     if "internalid" not in eg.columns:
-        right.error("Sales file has no 'internalid' column - is this the EG file?")
+        st.error("Sales file has no 'internalid' column - is this the EG file?")
         st.stop()
     for need in ("Client Code", "Invoice no."):
         if need not in ap.columns:
-            right.error(f"All Processed file has no '{need}' column")
+            st.error(f"All Processed file has no '{need}' column")
             st.stop()
 
     keywords = [k.strip() for k in keep_mice.split(",") if k.strip()]
@@ -219,7 +264,7 @@ if prep_btn:
         try:
             jr = read_validation(trans_file)
         except Exception as e:  # noqa: BLE001
-            right.warning(f"Validation file could not be used: {e}")
+            st.warning(f"Validation file could not be used: {e}")
     if jr is not None:
         df, review = review_credit_notes(df, jr)
 
@@ -241,25 +286,28 @@ if prep_btn:
     st.session_state.update(df=df, summ=summ, review=review, tpl_bytes=template_file.getvalue(),
                             ed_ver=st.session_state.get("ed_ver", 0) + 1)
 
-# ====================================================================== right side
-with right:
-    if "summ" not in st.session_state:
-        st.markdown(f'<div class="panel" style="font-size:14px;line-height:1.7">{esc(tx["intro"])}</div>', unsafe_allow_html=True)
-    else:
-        df, summ, review = st.session_state["df"], st.session_state["summ"], st.session_state.get("review")
-        bad = review[review["status"].isin(["VAT differs", "Not in journal"])] if review is not None and len(review) else pd.DataFrame()
-        fixed = review[review["status"] == "Corrected"] if review is not None and len(review) else pd.DataFrame()
-        n_match = int((summ["check"] == "OK").sum())
+steps_slot.markdown(steps_bar(2 if "summ" in st.session_state else 0), unsafe_allow_html=True)
 
-        k1, k2, k3, k4 = st.columns(4)
-        k1.markdown(card(tx["s_loaded"], len(summ)), unsafe_allow_html=True)
-        k2.markdown(card(tx["s_match"], n_match, P["ok"]), unsafe_allow_html=True)
-        k3.markdown(card(tx["s_corr"], len(fixed), P["warn"]), unsafe_allow_html=True)
-        k4.markdown(card(tx["s_review"], len(bad), P["err"]), unsafe_allow_html=True)
+# ====================================================================== results
+if "summ" not in st.session_state:
+    st.markdown(f'<div class="panel" style="font-size:14px;line-height:1.7">{esc(tx["intro"])}</div>', unsafe_allow_html=True)
+else:
+    df, summ, review = st.session_state["df"], st.session_state["summ"], st.session_state.get("review")
+    has_rev = review is not None and len(review)
+    bad = review[review["status"].isin(["VAT differs", "Not in journal"])] if has_rev else pd.DataFrame()
+    fixed = review[review["status"] == "Corrected"] if has_rev else pd.DataFrame()
+    n_match = int((summ["check"] == "OK").sum())
 
-        # ------------------------------------------------ refund check
-        if review is not None and len(review):
-            st.markdown(f'<div class="panel" style="margin-top:14px"><div class="lbl">{tx["refund"]}</div>', unsafe_allow_html=True)
+    main, side = st.columns([2.1, 1], gap="large")
+
+    # ---------------------------------------------------------- side panel
+    with side:
+        rows = [(tx["s_loaded"], len(summ), "var(--text)"), (tx["s_match"], n_match, "var(--ok)"),
+                (tx["s_corr"], len(fixed), "var(--warn)"), (tx["s_review"], len(bad), "var(--err)")]
+        st.markdown('<div class="panel" style="padding:4px 18px">' + "".join(
+            f'<div class="srow"><span>{esc(l)}</span><b style="color:{c} !important">{v}</b></div>' for l, v, c in rows) + "</div>",
+            unsafe_allow_html=True)
+        if has_rev:
             parts = []
             for _, r in fixed.iterrows():
                 parts.append(callout("warn", tx["st"]["Corrected"], tx["r_corr"].format(
@@ -276,7 +324,8 @@ with right:
                         inv=r["invoice"], sys=r["system_total"], jt=r["journal_total"])))
             if not parts:
                 parts.append(callout("ok", tx["st"]["Matched"], tx["r_ok"]))
-            st.markdown("".join(parts) + "</div>", unsafe_allow_html=True)
+            st.markdown(f'<div class="panel" style="margin-top:14px"><div class="lbl">{tx["refund"]}</div>'
+                        + "".join(parts) + "</div>", unsafe_allow_html=True)
             with st.expander(tx["r_tbl"]):
                 rv = review.drop(columns=["note"]).copy()
                 rv["status"] = rv["status"].map(tx["st"]).fillna(rv["status"])
@@ -284,12 +333,14 @@ with right:
             rbuf = io.BytesIO()
             review.to_excel(rbuf, index=False)
             st.download_button(tx["r_dl"], data=rbuf.getvalue(), file_name="Refund_Review.xlsx",
-                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                               use_container_width=True)
 
-        # ------------------------------------------------ step 2
+    # ---------------------------------------------------------- main panel
+    with main:
         st.markdown(f"### {tx['step2']}")
         st.caption(tx["cap2"])
-        b1, b2, b3, _ = st.columns([1, 1, 1.3, 2])
+        b1, b2, b3, _ = st.columns([1, 1, 1.3, 1.2])
         if b1.button(tx["all"], use_container_width=True):
             st.session_state["summ"]["اختيار"] = True
             st.session_state["ed_ver"] += 1
@@ -328,7 +379,7 @@ with right:
         m2.markdown(card(tx["m_lines"], len(out_df)), unsafe_allow_html=True)
         m3.markdown(card(tx["m_vat"], int((pd.to_numeric(out_df["الضريبة 1 - النسبة"], errors="coerce") == 14).sum())), unsafe_allow_html=True)
         miss = int(out_df.groupby("مسلسل الفاتورة")["رقم ت.ض - رقم قومى"].first().isna().sum()) if len(out_df) else 0
-        m4.markdown(card(tx["m_ms"], miss, P["warn"]), unsafe_allow_html=True)
+        m4.markdown(card(tx["m_ms"], miss, "var(--warn)"), unsafe_allow_html=True)
 
         bank_n = 0
         if use_bank and len(out_df):
@@ -338,12 +389,13 @@ with right:
             date_txt = pd.Timestamp(out_df["تاريخ الاصدار"].iloc[0]).strftime("%Y-%m-%d")
             prev = out_df[["مسلسل الفاتورة", "نوع الوثيقة", "الاسم", "رقم ت.ض - رقم قومى", "مرجع طلب الشراء",
                            "مرجع أمر البيع", "السعر قبل الخصم", "العملة", "الضريبة 1 - النسبة"]].head(30)
+            prev = prev.assign(**{"نوع الوثيقة": prev["نوع الوثيقة"].map({"فاتورة": tx["t_inv"], "إشعار دائن": tx["t_cn"]})})
             if bank_n:
                 st.caption(tx["b_note"].format(n=bank_n))
-            st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+            st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
             st.markdown(html_table(prev, [tx[k] for k in ("p_inv", "p_type", "p_name", "p_tax", "p_po", "p_req", "p_price", "p_cur", "p_vat")]),
                         unsafe_allow_html=True)
-            st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+            st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
             st.download_button(tx["download"], data=xbytes, file_name=f"Daily_Sales_{date_txt}.xlsx",
                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                use_container_width=True)
